@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Final Project</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <script type="module" src="script.js"></script>
+    <script src="https://unpkg.com/scrollama"></script>
+    <script src="https://unpkg.com/d3@7"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6"></script>
+</head>
+
+<body>
+    <!-- TITLE CARD -->
+    <section id="heading">
+		<h1 class="heading_title">What is the climate impact of your food?</h1>
+        <p class="heading_subtitle">BY CLARE, WITH DATA FROM <a href="https://ourworldindata.org/grapher/food-footprints">OURWORLDINDATA.ORG</a></p>
+	</section>
+    
+    <!-- INTRO NARRATIVE -->
+    <section id="intro">
+		<article class="intro-article">
+			<div class="intro-step">
+				<div class="textbox">
+                    <p>
+                        All foods move through a similar supply chain, creating planet-warming 
+                        emissions through machinery and biological processes.<br><br>
+                        But some foods have greater emissions than others.
+                    </p>
+                </div>
+			</div>
+            <div class="intro-step">
+				<div class="textbox" id="typicalsupplychain">
+                    <p>
+                        Here's what a typical supply chain looks like for most foods.
+                    </p>
+                </div>
+
+                <div class="image-row">
+                    <div><img src="images/landchange.png"></div>
+                    <div><img src="images/farmfeed.png"></div>
+                    <div><img src="images/processpackage.png"></div>
+                    <div><img src="images/transport.png"></div>
+                    <div><img src="images/retail.png"></div>
+                </div>
+
+                <div class="caption-row">
+                    <div>
+                        <h2>Land change</h2>
+                        <p>including deforestation for crops or grazing and changes in soil carbon</p>
+                    </div>
+                    <div>
+                        <h2>Farming & Feed</h2>
+                        <p>including methane emissions from livestock and emissions from feed, fertilizers, manure, and machinery</p>
+                    </div>
+                    <div>
+                        <h2>Processing & Packaging</h2>
+                        <p>of raw materials into food products, including emissions from manufacturing packaging</p>
+                    </div>
+                    <div>
+                        <h2>Transport</h2>
+                        <p>to location of sale</p>
+                    </div>
+                    <div>
+                        <h2>Retail</h2>
+                        <p>including energy costs from refrigeration</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="intro-step">
+				<div class="textbox">
+                    <p>
+                        Now, here's how those supply chain processes look scaled to their relative emissions contributions.
+                    </p>
+                </div>
+
+                <div class="image-scaled">
+                    <div><img src="images/landchange_scaled.png"></div>
+                    <div><img src="images/farmfeed_scaled.png"></div>
+                    <div><img src="images/processpackage_scaled.png"></div>
+                    <div><img src="images/transport_scaled.png"></div>
+                    <div><img src="images/retail_scaled.png"></div>
+                </div>
+
+                <div class="caption-row-scaled">
+                    <div>
+                        <h2>Land change</h2>
+                    </div>
+                    <div>
+                        <h2>Farming & Feed</h2>
+                    </div>
+                    <div>
+                        <h2>Processing & Packaging</h2>
+                    </div>
+                    <div>
+                        <h2>Transport</h2>
+                    </div>
+                    <div>
+                        <h2>Retail</h2>
+                    </div>
+                </div>
+            </div>
+		</article>
+    </section>
+
+    <div class="textbox">
+        <p>Of course, this looks different for different types of food.</p>
+    </div>
+
+    <div class="downarrow"><p>&#x1F863;</p></div>
+
+    <!-- SCROLLY GRAPHIC -->
+    <section id="scrolly">
+        <!-- GRAPHICS -->
+        <div class="chartcontainer">
+            <div id="barchart"></div>
+            <div id="circleplot"></div>
+            <div id="tooltip"></div>
+        </div>
+
+        <!-- SCROLLY STEPS -->
+        <article class="overlay-article">
+			
+            <!-- X-AXIS & BAR REVEAL -->
+            <div class="scrolly-step" data-step="axis-reveal">
+                <div class="textbox">
+                    <p>We'll represent each type of food with a circle on this axis.</p>
+                </div>
+            </div>
+            
+            <!-- CIRCLE PLOT REVEAL -->
+            <div class="scrolly-step right" data-step="circle-reveal">
+                <div class="textbox">
+                    <p>Here's what that looks like for some common foods.<br><br>Let's take a closer look at a few of them.</p>
+                </div>
+            </div>
+            
+            <!-- RUMINANTS -->
+            <div class="scrolly-step right" data-step="Large Ruminants">
+                <div class="textbox">
+                    <p>
+                        As expected, meat from <strong>large ruminant animals</strong> is very carbon intensive, due 
+                        to the amounts of land cleared for grazing and the methane the animals produce.<br><br>
+                        Beef raised in a herd that also produces dairy products has a reduced footprint. 
+                    </p>
+                </div>
+            </div>
+
+            <!-- NON-RUMINANTS -->
+            <div class="scrolly-step right" data-step="Other Meat">
+                <div class="textbox">
+                    <p>
+                        <strong>Smaller, non-ruminant animals</strong> that don't produce methane gas, including farmed 
+                        seafood, are still somewhat carbon-intensive, but much less so.
+                    </p>
+                </div>
+            </div>
+
+            <!-- DAIRY & EGGS -->
+            <div class="scrolly-step right" data-step="Eggs & Dairy">
+                <div class="textbox">
+                    <p>
+                        Other animal products like <strong>dairy and eggs</strong> are similarly much less intensive 
+                        than beef, but still have some associated emissions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- PLANT BASED -->
+            <div class="scrolly-step right" data-step="Fruits,Grains,Sugar,Nuts & Beans,Oils,Vegetables">
+                <div class="textbox">
+                    <p>
+                        <strong>Plant-based foods</strong> like fruits, vegetables, legumes, and grains generally have very low carbon 
+                        intensities due to minimal land change and methane emissions, but there are a few exceptions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- PLANT BASED EXCEPTIONS -->
+            <div class="scrolly-step right" data-step="Fruits,Grains,Sugar,Nuts & Beans,Oils,Vegetables">
+                <div class="textbox">
+                    <p>
+                        <strong>Dark chocolate</strong>, <strong>coffee</strong>, and <strong>palm oil</strong> all require 
+                        siginificant land change to cultivate. They also have some methane emissions related to fertilizer use.<br><br>
+                        Flooded <strong>rice</strong> fields also produce methane emissions.
+                    </p>
+                </div>
+            </div>
+
+            <!-- NEGATIVE EMISSIONS -->
+            <div class="scrolly-step right" data-step="Fruits,Grains,Sugar,Nuts & Beans,Oils,Vegetables">
+                <div class="textbox">
+                    <p>
+                        For a small number of foods, the land change portion of their production has negative emissions.<br><br>
+                        For example, <strong>nut trees</strong> (which store carbon) are currently being planted in areas that had 
+                        previously been deforested for ground crops.
+                    </p>
+                </div>
+            </div>
+
+            <!-- TRANSPORT EXPLANATION -->
+            <div class="scrolly-step right" data-step="none">
+                <div class="textbox">
+                    <p>
+                        Across the board, a relatively small percentage of emissions come from the <strong>transportation of goods</strong>.<br><br>
+                        Campaigns encouraging consumers to “eat local” miss that most food emissions actually come from <strong>livestock</strong> and 
+                        <strong>land change</strong>, not transport.
+                    </p>
+                </div>
+            </div>
+
+            <!-- THESIS STATEMENT -->
+            <div class="scrolly-step right" data-step="none">
+                <div class="textbox">
+                    <p>
+                        <strong>Reducing or eliminating animal products</strong> as individuals and as institutions, especially in heavily 
+                        meat-dependent countries like the US, is necessary to <strong>reduce food emissions and stabilize the climate</strong>.
+                    </p>
+                </div>
+            </div>
+
+            <!-- INSTRUCTIONS -->
+            <div class="scrolly-step right" data-step="interactive">
+                <div class="textbox">
+                    <p>
+                        <small><i>↖ Hover over the bubbles to see the emissions breakdowns of the different food products.</i></small>
+                    </p>
+                </div>
+            </div>
+
+            <!-- BLANK FOR CHART INTERACTION -->
+            <div class="scrolly-step right" data-step="interactive">
+            </div>
+
+
+        </article>
+	</section>
+
+    
+    
+    <footer></footer>
+</body>
+</html>
+
+

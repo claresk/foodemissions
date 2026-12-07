@@ -1,0 +1,346 @@
+html, body {
+    background-color: #bff496;
+    margin: 0;
+    min-height: 100vh;
+    scroll-behavior: smooth; 
+    position: relative;
+}
+
+.chartcontainer {
+    position: sticky;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    top: 0;
+    height: 100vh;
+    z-index: 0;
+}
+
+#barchart {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+#barchart.visible { opacity: 1; }
+
+#circleplot {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+#circleplot.visible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+#tooltip {
+    font-family: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+    position: fixed;
+    display: none;
+    pointer-events: none;
+    background: white;
+    border: 2px solid black;
+    padding: 6px 10px;
+    font-size: 14px;
+    z-index: 15;
+}
+
+#heading {
+    margin: 0;
+    margin-left: 50px;
+    margin-right: 0px;
+    min-height: 100vh;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: left;
+    text-align: left;
+}
+
+.heading_title {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    font-weight: 100;
+    font-size: 50px;
+    margin-bottom: 10px;
+    border-bottom: 3px dotted black;
+    padding-bottom: 1rem;  
+    width: fit-content;
+}
+
+.heading_subtitle {
+    width: fit-content;
+    font-family: Arial, Helvetica, sans-serif;
+    border: 2px solid black;
+    background-color: white;
+    padding: 0.5rem 0.5rem;
+    font-size: large;
+}
+
+.heading_subtitle a {
+    text-decoration: none;
+    color: black;
+}
+
+.heading_subtitle a:visited {
+  color: black;
+}
+
+#heading {
+  background-image: url("images/header.png");
+  background-size: cover; 
+  background-position: center; 
+  background-repeat: no-repeat;
+}
+
+.connector-line {
+    position: absolute;
+    width: 0;
+    border-left: 2px dotted black;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.connector-line::after {
+    content: "\1F863";
+    position: absolute;
+    left: 50%;
+    bottom: 85%;
+    transform: translate(-54%);
+    font-size: 24px;
+    line-height: 1;
+}
+
+#scrolly {
+	position: relative;
+}
+
+article {
+	position: relative;
+	padding: 0 1rem;
+	margin: 0 auto; 
+    z-index: 10;
+}
+
+.overlay-article {
+    pointer-events: none;   
+    width: 66%;
+    margin: 0 auto;
+}
+
+.intro-article {
+    z-index: 10;
+}
+
+article.overlay {
+    position: relative;
+    z-index: 1;
+    margin-top: -100vh;
+    pointer-events: none;
+}
+
+.overlay .textbox { 
+    pointer-events: auto; 
+}
+
+.image-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2rem;
+    width: 77%;
+    margin-top: 100px;
+    margin-left: auto;
+    margin-right: auto;
+    align-items: start;
+    z-index: 10;
+}
+
+.image-row img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border: 2px solid black;
+    display: block;
+    margin-top: 20px;
+    margin-top: 0;
+    z-index: 10;
+}
+
+.caption-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2rem;
+    width: 77%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.caption-row h2 {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    font-weight: 100;
+    font-size: 20px;
+    margin-top: 15px;
+    margin-bottom: 5px;
+}
+
+.caption-row p {
+    font-family: Arial, Helvetica, sans-serif;
+    font-weight: 50;
+    font-size: 14px;
+    margin-top: 0px;
+}
+
+.image-scaled,
+.caption-row-scaled {
+    grid-template-columns:
+        minmax(0, 1fr)
+        minmax(0, 2.945753fr)
+        minmax(0, 0.319729fr)
+        minmax(0, 0.108778fr)
+        minmax(0, 0.055036fr);
+}
+
+.image-scaled {
+    display: grid;
+    gap: 2rem;
+    width: 77%;
+    margin-left: auto;
+    margin-right: auto;
+    align-items: start;
+    z-index: 10;
+}
+
+.image-scaled img {
+    width: 100%;
+    object-fit: cover;
+    border: 2px solid black;
+    display: block;
+    margin-top: 20px;
+    z-index: 10;
+    margin-top: 0;
+    z-index: 10;
+}
+
+.caption-row-scaled {
+    display: grid;
+    gap: 2rem;
+    width: 77%;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.caption-row-scaled h2 {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    font-weight: 100;
+    font-size: 20px;
+    margin-top: 15px;
+    margin-bottom: 5px;
+    white-space: nowrap;
+}
+
+.caption-row-scaled {
+    align-items: start;
+}
+
+.caption-row-scaled > :nth-child(3) { margin-top: 2rem; }
+.caption-row-scaled > :nth-child(4) { margin-top: 6rem; }
+.caption-row-scaled > :nth-child(5) { margin-top: 10rem; }
+
+.caption-row-scaled > :nth-child(3),
+.caption-row-scaled > :nth-child(4),
+.caption-row-scaled > :nth-child(5) {
+    position: relative;
+}
+
+.caption-row-scaled > :nth-child(3)::before,
+.caption-row-scaled > :nth-child(4)::before,
+.caption-row-scaled > :nth-child(5)::before {
+    content: "";
+    position: absolute;
+    left: auto;
+    right: 0;
+    bottom: 10%;
+    border-left: 2px dotted black;
+    z-index: 1;
+}
+
+.caption-row-scaled > :nth-child(3)::before { height: 5rem; }
+.caption-row-scaled > :nth-child(4)::before { height: 9rem; }
+.caption-row-scaled > :nth-child(5)::before { height: 13rem; }
+
+.caption-row-scaled > :nth-child(3),
+.caption-row-scaled > :nth-child(4),
+.caption-row-scaled > :nth-child(5) {
+    justify-self: end;
+    text-align: right;
+    padding-right: 7px;
+}
+
+.image-row > div,
+.image-scaled > div {
+    position: relative;
+    margin-top: 20px; 
+}
+
+.image-row > div:not(:last-child)::after,
+.image-scaled > div:not(:last-child)::after {
+    content: "\1F80A";
+    position: absolute;
+    left: 100%; 
+    width: 2rem;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: center;
+    font-size: 16px;
+}
+
+.intro-step {
+	color: black;
+    min-height: 100vh;
+    min-height: 100svh;
+    z-index: 10;
+}
+
+.scrolly-step {
+	color: black;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.scrolly-step.right .textbox {
+	width: 50%;
+    margin-left: auto;
+    margin-right: 0;
+}
+
+.textbox {
+    margin: 2rem auto 2rem auto;
+	background-color: white;
+    border: 2px solid black;
+    width: 66%;;
+}
+
+.textbox p {
+    margin: 0;
+	font-family: Arial, Helvetica, sans-serif;
+    text-align: left;
+	padding: 1rem;
+	font-size: 1.5rem;
+}
+
+.downarrow p {
+    font-size: 24px;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+
+@media (max-width: 700px) {
+  .scrolly-step.right .textbox {
+    width: 100%;
+    margin: 2rem auto;
+  }
+}
