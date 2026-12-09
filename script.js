@@ -185,7 +185,8 @@ function renderbarchart(hover_entity, data=null, fill="white") {
             Plot.text(bars.slice(0, -1), Plot.stackX2({
                 y: "entity",
                 x: "display",
-                text: () => "\u{1F80A}",
+                text: () => "\u2192",
+                fontFamily: "Noto Sans Symbols 2",
                 fontSize: 16
             })),
             ...lanes.map(lane =>
