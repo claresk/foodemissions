@@ -1,3 +1,4 @@
+/* GENERAL SETUP */
 html, body {
     background-color: #bff496;
     margin: 0;
@@ -6,6 +7,10 @@ html, body {
     position: relative;
 }
 
+
+
+
+/* INTERACTIVE CHARTS */
 .chartcontainer {
     position: sticky;
     display: flex;
@@ -17,6 +22,8 @@ html, body {
     z-index: 0;
 }
 
+
+/* BAR CHART */
 #barchart {
     font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
     opacity: 0;
@@ -25,6 +32,8 @@ html, body {
 
 #barchart.visible { opacity: 1; }
 
+
+/* CIRCLE PLOT */
 #circleplot {
     font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
     opacity: 0;
@@ -33,10 +42,12 @@ html, body {
 }
 
 #circleplot.visible {
-  opacity: 1;
-  pointer-events: auto;
+    opacity: 1;
+    pointer-events: auto;
 }
 
+
+/* TOOLTIP */
 #tooltip {
     font-family: "Libre Caslon Text", Georgia, "Times New Roman", serif;
     position: fixed;
@@ -49,6 +60,10 @@ html, body {
     z-index: 15;
 }
 
+
+
+
+/* HEADING SECTION */
 #heading {
     margin: 0;
     margin-left: 50px;
@@ -115,6 +130,10 @@ html, body {
     line-height: 1;
 }
 
+
+
+
+/* SCROLLY MECHANICS */
 #scrolly {
 	position: relative;
 }
@@ -147,6 +166,52 @@ article.overlay {
     pointer-events: auto; 
 }
 
+.scrolly-step {
+	color: black;
+    min-height: 100vh;
+    min-height: 100svh;
+}
+
+.scrolly-step.right .textbox {
+	width: 50%;
+    margin-left: auto;
+    margin-right: 0;
+}
+
+
+
+
+/* INTRO & TEXTBOXES */
+.intro-step {
+	color: black;
+    min-height: 100vh;
+    min-height: 100svh;
+    z-index: 10;
+}
+
+.textbox {
+    margin: 2rem auto 2rem auto;
+	background-color: white;
+    border: 2px solid black;
+    width: 66%;;
+}
+
+.textbox p {
+    margin: 0;
+	font-family: Arial, Helvetica, sans-serif;
+    text-align: left;
+	padding: 1rem;
+	font-size: 1.5rem;
+}
+
+.downarrow p {
+    font-size: 24px;
+    font-family: Arial, Helvetica, sans-serif;
+    text-align: center;
+}
+
+
+/* SUMMARY BAR CHART WITH DRAWINGS */
 .image-row {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -194,6 +259,8 @@ article.overlay {
     margin-top: 0px;
 }
 
+
+/* SCALED SUMMARY BAR CHART WITH DRAWINGS */
 .image-scaled,
 .caption-row-scaled {
     grid-template-columns:
@@ -246,6 +313,8 @@ article.overlay {
     align-items: start;
 }
 
+
+/* HANDLING LABEL SPACING ON SUMMARY BAR CHARTS */
 .caption-row-scaled > :nth-child(3) { margin-top: 2rem; }
 .caption-row-scaled > :nth-child(4) { margin-top: 6rem; }
 .caption-row-scaled > :nth-child(5) { margin-top: 10rem; }
@@ -286,6 +355,8 @@ article.overlay {
     margin-top: 20px; 
 }
 
+
+/* ARROWS ON SUMMARY BAR CHARTS */
 .image-row > div:not(:last-child)::after,
 .image-scaled > div:not(:last-child)::after {
     content: "\1F80A";
@@ -298,46 +369,10 @@ article.overlay {
     font-size: 16px;
 }
 
-.intro-step {
-	color: black;
-    min-height: 100vh;
-    min-height: 100svh;
-    z-index: 10;
-}
 
-.scrolly-step {
-	color: black;
-    min-height: 100vh;
-    min-height: 100svh;
-}
 
-.scrolly-step.right .textbox {
-	width: 50%;
-    margin-left: auto;
-    margin-right: 0;
-}
 
-.textbox {
-    margin: 2rem auto 2rem auto;
-	background-color: white;
-    border: 2px solid black;
-    width: 66%;;
-}
-
-.textbox p {
-    margin: 0;
-	font-family: Arial, Helvetica, sans-serif;
-    text-align: left;
-	padding: 1rem;
-	font-size: 1.5rem;
-}
-
-.downarrow p {
-    font-size: 24px;
-    font-family: Arial, Helvetica, sans-serif;
-    text-align: center;
-}
-
+/* FOR PHONE SCREENS */
 @media (max-width: 700px) {
   .scrolly-step.right .textbox {
     width: 100%;

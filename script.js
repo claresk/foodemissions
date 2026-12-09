@@ -1,8 +1,11 @@
+// IMPORTING PLOT & D3
 import * as Plot from "https://cdn.jsdelivr.net/npm/@observablehq/plot@0.6/+esm";
 import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
 
-// dotted line at top
+
+
+// DRAWING DOTTED LINE AT TOP
 const line = document.createElement("div");
 line.className = "connector-line";
 document.body.append(line);
@@ -25,24 +28,26 @@ window.addEventListener("resize", drawLine);
 window.addEventListener("load", drawLine); 
 
 
-// importing data for charts
+
+
+// IMPORTING DATA FOR CHARTS
 const food_split = await d3.json("food-split-cleaned.json");
 
-// cleaning data for bar chart
+// CLEANING DATA FOR BAR CHART
 const food_split_bar = Object.keys(food_split[0])
     .filter(c => c !== "entity" && c !== "type" && c !== "TOTAL")
     .flatMap(segment =>
       food_split.map(d => ({ entity: d.entity, segment, emissions: d[segment] }))
     );
 
-// cleaning data for circle plot
+// CLEANING DATA FOR CIRCLE PLOT
 const food_split_circle = food_split
     .filter(d => d.type != null);
 
-// importing color mapping data
+// IMPORTING COLOR MAPPING DATA
 const color_dict = await d3.json("color-dict.json");
 
-// caluclating averages
+// CALCULATING AVERAGES FOR WALK-THROUGH PLOTS
 const segments = Object.keys(food_split[0])
     .filter(c => !["entity", "type", "TOTAL"].includes(c));
 function groupBarData(types) {
@@ -54,10 +59,16 @@ function groupBarData(types) {
     }));
 }
 
-// bar chart
-function renderbarchart(hover_entity, data=null, fill='white') {
-    const selected_split = data ?? food_split_bar.filter(d => d.entity === hover_entity);
 
+
+
+// SETTING UP BAR CHART
+function renderbarchart(hover_entity, data=null, fill='white') {
+    
+    // DATA FILTERED TO HOVERED CIRCLE
+    const selected_split = data ?? food_split_bar.filter(d => d.entity === hover_entity);
+    
+    // SET UP
     const width = document.documentElement.clientWidth * 0.8;
     const height = 100;
     const total = d3.sum(selected_split, d => d.emissions);
@@ -67,55 +78,69 @@ function renderbarchart(hover_entity, data=null, fill='white') {
     const marginbottom = 30;
     const fontsize = 14;
 
-    // for spacing out bar segments
+    // SPACING OUT SEGMENTS
     const minpx = 28;
     const minvalue = (minpx / width) * total;
     const inset = 10
 
+    // HANDLING LABEL OVERLAP
     const bars = selected_split.map(d => ({
       ...d,
       display: Math.max(d.emissions, minvalue)
     }));
-
-    // for handling bar segment label overlap 
-    const rowheight = 35;
+    const rowheight = 30;
     const labelgap = 6;
     const totaldisplay = d3.sum(bars, d => d.display);
     const pxperunit = (width - marginleft - marginright) / totaldisplay;
 
+    const visible = bars.filter(d => d.display > 0);
+    const forcedCount = 3;
+    const forcedStart = visible.length - forcedCount;
+
     let cum = 0;
     let prevlane = 0;
     let cascading = false;
+    let maxLane = 0;                 
     const laneranges = [];
-    const labels = bars
-        .filter(d => d.display > 0)
-        .map((d,i) => {
-            const startpx = marginleft + cum * pxperunit + inset;
-            const x1 = cum;
-            cum += d.display;   
-            
-            const align = i < 2 ? "start" : "end";
+
+    // BUMPING DOWN LABELS IF THEY OVERLAP (ALWAYS BUMPING LAST 3)
+    const labels = visible.map((d, i) => {
+        const startpx = marginleft + cum * pxperunit + inset;
+        const x1 = cum;
+        cum += d.display;
+        const endpx = marginleft + cum * pxperunit - inset;
+
+        const align = i < 2 ? "start" : "end";
+        let lane;
+        let forced = false;
+
+        if (i >= forcedStart) {
+            forced = true;
+            lane = maxLane + 1 + (i - forcedStart);
+        } else {
             const textwidth = d.segment.length * fontsize * 0.4;
             const left = align === "start" ? startpx : startpx - textwidth;
             const right = align === "start" ? startpx + textwidth : startpx;
-            
             const minlane = cascading ? prevlane + 1 : 0;
 
-            let lane = laneranges.findIndex((ranges, idx) =>
+            lane = laneranges.findIndex((ranges, idx) =>
                 idx >= minlane &&
                 ranges.every(([l, r]) => right + labelgap <= l || left >= r + labelgap)
             );
             if (lane === -1) lane = Math.max(laneranges.length, minlane);
-                (laneranges[lane] ??= []).push([left, right]); 
-            
-            if (i >= 2 && lane > 0) cascading = true;
-                prevlane = lane;
+            (laneranges[lane] ??= []).push([left, right]);
 
-            return { ...d, x1, startpx, lane, align };
-      });
+            if (i >= 2 && lane > 0) cascading = true;
+            prevlane = lane;
+            maxLane = Math.max(maxLane, lane);
+        }
+
+        return { ...d, lane, align, startpx: forced ? endpx : startpx, x1: forced ? cum - (2 * inset) / pxperunit : x1 };
+    });
 
     const lanes = [...new Set(labels.map(d => d.lane))];
 
+    // DRAWING BAR CHART
     const barchart = Plot.plot({
         width,
         height,
@@ -149,7 +174,7 @@ function renderbarchart(hover_entity, data=null, fill='white') {
                         frameAnchor: "bottom",
                         lineAnchor: "top",
                         dx: align === "start" ? inset+3 : inset-3,
-                        dy: 8 + lane * rowheight,
+                        dy: 10 + lane * rowheight,
                         fontSize: fontsize,
                         fontFamily: "Libre Caslon Text"
                     })
@@ -178,8 +203,13 @@ function renderbarchart(hover_entity, data=null, fill='white') {
     document.querySelector("#barchart").replaceChildren(barchart);
 }
 
-// circle plot
+
+
+
+// SETTING UP CIRCLE PLOT
 function rendercircleplot() {
+    
+    // DRAWING CIRCLE PLOT
     const circleplot = Plot.plot({
         height: 500,
         width: document.documentElement.clientWidth * 0.8,
@@ -217,17 +247,17 @@ function rendercircleplot() {
 
     circleplot.style.overflow = "visible";   
 
-    // dashed x-axis line
+    // DASHED X-AXIS LINE
     d3.select(circleplot)
         .selectAll("line, path")
         .attr("stroke-dasharray", "0,6")
         .attr("stroke-linecap", "round")
         .attr("stroke-width", 2);
 
-    // tooltip
+    // TOOLTIP
     const tooltip = d3.select("#tooltip");
 
-    // interactivity
+    // INTERACTIVITY
     d3.select(circleplot)
         .selectAll("circle")
         .data(food_split_circle)
@@ -247,6 +277,7 @@ function rendercircleplot() {
                 .style("top", (event.clientY + 15) + "px");
         })
         .on("pointerleave", function () {
+            if (!interactive) return;
             d3.select(this)
                 .attr("fill", fillFor);
             renderbarchart("ALL");
@@ -256,28 +287,42 @@ function rendercircleplot() {
     document.querySelector("#circleplot").replaceChildren(circleplot);
 }
 
+// FUNCTION TO RENDER BOTH PLOTS TOGETHER
 function renderplots() {
-    // initial/neutral state of bar chart (average of all foods)
+    
+    // RENDERING INITIAL STATE OF BAR CHART (AVERAGE OF ALL FOODS)
     renderbarchart("ALL")
     
-    // rendering circle plot
+    // RENDERING CIRCLE PLOT
     rendercircleplot()
-
 }
 renderplots()
+
+
+
 
 // SCROLLAMA
 let activeStep = "none";
 let interactive = false;
 
-// fill for a circle given the current step
-const typesFor = step => step.split(",").map(s => s.trim());
+// SCROLLAMA SETUP
+const scroller = scrollama();
+scroller
+    .setup({ step: ".scrolly-step", offset: 0.5 })
+    .onStepEnter(({ element }) => highlight(element.dataset.step))
+    .onStepExit(({ index, direction }) => {
+        // SCROLLING BACK ABOVE THE FIRST STEP RESETS THE CHART
+        if (index === 0 && direction === "up") highlight("hidden", false);
+    });
 
+// FILLING BAR CHART FOR A CIRCLE GIVEN THE CURRENT STEP IN THE INTRO SEQUENCE
+const typesFor = step => step.split(",").map(s => s.trim());
 const fillFor = d =>
   (activeStep === "all" || typesFor(activeStep).includes(d.type))
     ? color_dict[d.type]
     : "white";
-    
+
+// HIGHLIGHTING SPECIFIC CIRCLES GIVEN THE CURRENT STEP IN THE INTRO SEQUENCE
 function highlight(step) {
     activeStep = step;
     const wasInteractive = interactive;
@@ -298,7 +343,6 @@ function highlight(step) {
         .attr("opacity", circlesOn ? 1 : 0)
         .attr("fill", fillFor);
 
-    const neutralSteps = ["axis-reveal", "circle-reveal", "all", "explore", "none"];
     if (!interactive) {
         const types = typesFor(step);
         const isGroup = types.every(t => t in color_dict) && step !== "all";
@@ -310,37 +354,25 @@ function highlight(step) {
         }
     }
 }
-
 highlight("hidden")
 
-const scroller = scrollama();
-scroller
-  .setup({ step: ".scrolly-step", offset: 0.5 })
-  .onStepEnter(({ element }) => highlight(element.dataset.step))
-  .onStepExit(({ index, direction }) => {
-    // scrolling back above the first step resets the chart
-    if (index === 0 && direction === "up") highlight("hidden", false);
-  });
-
-
+// WINDOW RESIZING
 let resizeTimer;
 let lastWidth = window.innerWidth;
-
 window.addEventListener("resize", () => {
-  clearTimeout(resizeTimer);
-  resizeTimer = setTimeout(() => {
-    // phones fire resize when the address bar hides on scroll; ignore height-only changes
-    if (window.innerWidth === lastWidth) return;
-    lastWidth = window.innerWidth;
-
-    d3.select("#tooltip").style("display", "none");
-    rendercircleplot();                 // new circles start at default opacity and fill
-    renderbarchart();
-
-    tDuration = 0;                      // reapply the current state with no fade
-    highlight(activeStep, interactive);
-    tDuration = 400;
-
-    if (interactive) renderbarchart("ALL");   // highlight skips the bar while interactive
-  }, 150);
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+        if (window.innerWidth === lastWidth) return;
+        lastWidth = window.innerWidth;
+        
+        d3.select("#tooltip").style("display", "none");
+        rendercircleplot();
+        renderbarchart();
+        
+        tDuration = 0;
+        highlight(activeStep, interactive);
+        tDuration = 400;
+        
+        if (interactive) renderbarchart("ALL");
+    }, 150);
 });
