@@ -251,14 +251,14 @@ function rendercircleplot() {
                 anchor: "middle",
                 r: 11
             })),
-            Plot.text(["\u{1F808} lower emissions"], {
+            Plot.text(["\u2190 lower emissions"], {
                 frameAnchor: "bottom-left",
                 lineAnchor: "top",
                 dy: 15,
                 fontWeight: "bold",
                 fontFamily: "Libre Caslon Text"
             }),
-            Plot.text(["higher emissions \u{1F80A}"], {
+            Plot.text(["higher emissions \u2192"], {
                 frameAnchor: "bottom-right",
                 lineAnchor: "top",
                 dy: 15,

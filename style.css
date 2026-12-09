@@ -362,7 +362,7 @@ article.overlay {
 /* ARROWS ON SUMMARY BAR CHARTS */
 .image-row > div:not(:last-child)::after,
 .image-scaled > div:not(:last-child)::after {
-    content: "\1F80A";
+    content: "\2192";
     position: absolute;
     left: 100%; 
     width: 2rem;
