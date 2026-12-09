@@ -5,6 +5,7 @@ html, body {
     min-height: 100vh;
     scroll-behavior: smooth; 
     position: relative;
+    font-family: Arial, Helvetica, sans-serif;
 }
 
 
