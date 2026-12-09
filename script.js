@@ -263,7 +263,7 @@ function rendercircleplot() {
                 lineAnchor: "top",
                 dy: 15,
                 fontWeight: "bold",
-                fontFamily: "Libre Caslon Text"
+                fontFamily: "Noto Sans Symbols 2"
             }),
             Plot.text(["All values are in greenhouse gas emissions per kilogram of food (kg CO₂e / kg food).\n"], {
                 className: "chart-note",
@@ -272,8 +272,7 @@ function rendercircleplot() {
                 textAnchor: "end",
                 lineWidth: 22,
                 fontSize: 14,
-                
-                fontFamily: "Libre Caslon Text"
+                fontFamily: "Noto Sans Symbols 2"
             }),
         ]
     });
