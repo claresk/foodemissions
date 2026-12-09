@@ -71,12 +71,17 @@ function groupBarData(types) {
 
 
 // SETTING UP BAR CHART
-function renderbarchart(hover_entity, data=null, fill='white') {
-    
+function renderbarchart(hover_entity, data=null, fill="white") {
+
+    // FILLING BY TYPE FOR HOVER
+    if (interactive) {
+        var fill = hover_entity == "ALL" ? "white" : color_dict[food_split.find(d=> d.entity===hover_entity)?.type];
+    }
+
     // DATA FILTERED TO HOVERED CIRCLE
     lastBarArgs = [hover_entity, data, fill];
     const selected_split = data ?? food_split_bar.filter(d => d.entity === hover_entity);
-    
+
     // SET UP
     const width = document.documentElement.clientWidth * 0.8;
     const height = 100;
