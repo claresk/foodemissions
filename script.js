@@ -5,6 +5,14 @@ import * as d3 from "https://cdn.jsdelivr.net/npm/d3@7/+esm";
 
 
 
+// SCROLLAMA SHARED STATE VARIABLES
+let activeStep = "none";
+let interactive = false;
+let tDuration = 400;
+
+
+
+
 // DRAWING DOTTED LINE AT TOP
 const line = document.createElement("div");
 line.className = "connector-line";
@@ -66,6 +74,7 @@ function groupBarData(types) {
 function renderbarchart(hover_entity, data=null, fill='white') {
     
     // DATA FILTERED TO HOVERED CIRCLE
+    lastBarArgs = [hover_entity, data, fill];
     const selected_split = data ?? food_split_bar.filter(d => d.entity === hover_entity);
     
     // SET UP
@@ -104,6 +113,10 @@ function renderbarchart(hover_entity, data=null, fill='white') {
     const laneranges = [];
 
     // BUMPING DOWN LABELS IF THEY OVERLAP (ALWAYS BUMPING LAST 3)
+    const firstTextWidth = visible[0].segment.length * fontsize * 0.5;
+    const firstBlockPx = visible[0].display * pxperunit;
+    const dropFirst = visible.length > 1 && firstTextWidth + labelgap > firstBlockPx;
+
     const labels = visible.map((d, i) => {
         const startpx = marginleft + cum * pxperunit + inset;
         const x1 = cum;
@@ -118,18 +131,23 @@ function renderbarchart(hover_entity, data=null, fill='white') {
             forced = true;
             lane = maxLane + 1 + (i - forcedStart);
         } else {
-            const textwidth = d.segment.length * fontsize * 0.4;
+            const textwidth = d.segment.length * fontsize * 0.5;
             const left = align === "start" ? startpx : startpx - textwidth;
             const right = align === "start" ? startpx + textwidth : startpx;
             const minlane = cascading ? prevlane + 1 : 0;
 
-            lane = laneranges.findIndex((ranges, idx) =>
-                idx >= minlane &&
-                ranges.every(([l, r]) => right + labelgap <= l || left >= r + labelgap)
-            );
-            if (lane === -1) lane = Math.max(laneranges.length, minlane);
+            if (i === 0 && dropFirst) {
+                lane = 1;
+                laneranges[0] ??= [];
+            } else {
+                lane = laneranges.findIndex((ranges, idx) =>
+                    idx >= minlane &&
+                    ranges.every(([l, r]) => right + labelgap <= l || left >= r + labelgap)
+                );
+                if (lane === -1) lane = Math.max(laneranges.length, minlane);
+            }
             (laneranges[lane] ??= []).push([left, right]);
-
+        
             if (i >= 2 && lane > 0) cascading = true;
             prevlane = lane;
             maxLane = Math.max(maxLane, lane);
@@ -241,11 +259,23 @@ function rendercircleplot() {
                 dy: 15,
                 fontWeight: "bold",
                 fontFamily: "Libre Caslon Text"
-            })
+            }),
+            Plot.text(["All values are in greenhouse gas emissions per kilogram of food (kg CO₂e / kg food).\n"], {
+                className: "chart-note",
+                frameAnchor: "bottom-right",
+                lineAnchor: "bottom",
+                textAnchor: "end",
+                lineWidth: 22,
+                fontSize: 14,
+                
+                fontFamily: "Libre Caslon Text"
+            }),
         ]
     });
-
-    circleplot.style.overflow = "visible";   
+    
+    circleplot.style.overflow = "visible";  
+    d3.select(circleplot).select(".chart-note").style("opacity", interactive ? 1 : 0);
+    
 
     // DASHED X-AXIS LINE
     d3.select(circleplot)
@@ -288,6 +318,7 @@ function rendercircleplot() {
 }
 
 // FUNCTION TO RENDER BOTH PLOTS TOGETHER
+let lastBarArgs = ["ALL"];
 function renderplots() {
     
     // RENDERING INITIAL STATE OF BAR CHART (AVERAGE OF ALL FOODS)
@@ -300,10 +331,6 @@ renderplots()
 
 
 
-
-// SCROLLAMA
-let activeStep = "none";
-let interactive = false;
 
 // SCROLLAMA SETUP
 const scroller = scrollama();
@@ -326,31 +353,32 @@ const fillFor = d =>
 function highlight(step) {
     activeStep = step;
     const wasInteractive = interactive;
+    interactive = (step === "interactive");
+
     if (wasInteractive && !interactive) {
         d3.select("#tooltip").style("display", "none");
-        renderbarchart("ALL");
     }
-    interactive = (step === "interactive")
+
+    const note = document.querySelector("#circleplot .chart-note");
+    if (note) note.style.opacity = interactive ? 1 : 0;
 
     const circlesOn = !["hidden", "axis-reveal"].includes(step);
     d3.select("#barchart").classed("visible", step !== "hidden");
     d3.select("#circleplot").classed("visible", step !== "hidden");
 
-    let tDuration = 400;
     d3.select("#circleplot").selectAll("circle")
         .style("pointer-events", circlesOn ? "auto" : "none")
         .transition().duration(tDuration)
         .attr("opacity", circlesOn ? 1 : 0)
         .attr("fill", fillFor);
 
-    if (!interactive) {
+    if (!interactive || wasInteractive) {
         const types = typesFor(step);
         const isGroup = types.every(t => t in color_dict) && step !== "all";
-
         if (isGroup) {
-          renderbarchart(types.join(","), groupBarData(types), color_dict[types[0]]);
+            renderbarchart(types.join(","), groupBarData(types), color_dict[types[0]]);
         } else {
-          renderbarchart("ALL");
+            renderbarchart("ALL");
         }
     }
 }
@@ -364,15 +392,14 @@ window.addEventListener("resize", () => {
     resizeTimer = setTimeout(() => {
         if (window.innerWidth === lastWidth) return;
         lastWidth = window.innerWidth;
-        
+
         d3.select("#tooltip").style("display", "none");
         rendercircleplot();
-        renderbarchart();
-        
+
         tDuration = 0;
-        highlight(activeStep, interactive);
+        highlight(activeStep);
         tDuration = 400;
-        
-        if (interactive) renderbarchart("ALL");
+
+        renderbarchart(...lastBarArgs);
     }, 150);
 });

@@ -9,60 +9,6 @@ html, body {
 
 
 
-
-/* INTERACTIVE CHARTS */
-.chartcontainer {
-    position: sticky;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    flex-direction: column;
-    top: 0;
-    height: 100vh;
-    z-index: 0;
-}
-
-
-/* BAR CHART */
-#barchart {
-    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
-    opacity: 0;
-    transition: opacity 0.2s ease;
-}
-
-#barchart.visible { opacity: 1; }
-
-
-/* CIRCLE PLOT */
-#circleplot {
-    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.2s ease;
-}
-
-#circleplot.visible {
-    opacity: 1;
-    pointer-events: auto;
-}
-
-
-/* TOOLTIP */
-#tooltip {
-    font-family: "Libre Caslon Text", Georgia, "Times New Roman", serif;
-    position: fixed;
-    display: none;
-    pointer-events: none;
-    background: white;
-    border: 2px solid black;
-    padding: 6px 10px;
-    font-size: 14px;
-    z-index: 15;
-}
-
-
-
-
 /* HEADING SECTION */
 #heading {
     margin: 0;
@@ -128,6 +74,62 @@ html, body {
     transform: translate(-54%);
     font-size: 24px;
     line-height: 1;
+}
+
+
+
+
+/* INTERACTIVE CHARTS */
+.chartcontainer {
+    position: sticky;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    top: 0;
+    height: 100vh;
+    z-index: 0;
+}
+
+
+/* BAR CHART */
+#barchart {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    margin-bottom: 5vh;
+}
+
+#barchart.visible { opacity: 1; }
+
+
+/* CIRCLE PLOT */
+#circleplot {
+    font-family:"Libre Caslon Text", Georgia, "Times New Roman", serif;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+}
+
+#circleplot.visible {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.chart-note { transition: opacity 0.2s ease; }
+
+
+/* TOOLTIP */
+#tooltip {
+    font-family: "Libre Caslon Text", Georgia, "Times New Roman", serif;
+    position: fixed;
+    display: none;
+    pointer-events: none;
+    background: white;
+    border: 2px solid black;
+    padding: 6px 10px;
+    font-size: 14px;
+    z-index: 15;
 }
 
 
