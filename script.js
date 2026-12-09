@@ -256,7 +256,7 @@ function rendercircleplot() {
                 lineAnchor: "top",
                 dy: 15,
                 fontWeight: "bold",
-                fontFamily: "Libre Caslon Text"
+                fontFamily: "Noto Sans Symbols 2"
             }),
             Plot.text(["higher emissions \u2192"], {
                 frameAnchor: "bottom-right",
@@ -272,7 +272,7 @@ function rendercircleplot() {
                 textAnchor: "end",
                 lineWidth: 22,
                 fontSize: 14,
-                fontFamily: "Noto Sans Symbols 2"
+                fontFamily: "Libre Caslon Text"
             }),
         ]
     });
